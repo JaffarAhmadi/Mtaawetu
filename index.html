@@ -49,7 +49,6 @@ nav div{cursor:pointer;min-width:58px}nav .active{color:#0a7a42;font-weight:bold
   <div><div class="logo">Mtaa<span>Wetu</span></div><div class="mahali">📍 Arusha</div></div>
   <div class="icons"><span onclick="document.getElementById('tafuta').focus()">🔍</span><span onclick="arifa()">🔔</span></div>
 </header>
-
 <div class="stories">
   <div class="story" onclick="nendaPost()"><div class="yako">+</div>Yako</div>
   <div class="story"><img src="https://picsum.photos/seed/neema/200">Neema</div>
@@ -58,18 +57,14 @@ nav div{cursor:pointer;min-width:58px}nav .active{color:#0a7a42;font-weight:bold
   <div class="story"><img src="https://picsum.photos/seed/baraka/200">Baraka</div>
   <div class="story"><img src="https://picsum.photos/seed/zawadi/200">Zawadi</div>
 </div>
-
 <button id="install" onclick="installApp()">📲 Install MtaaWetu kwenye simu</button>
-
 <div class="search">🔍<input id="tafuta" placeholder="Tafuta bidhaa, huduma, mtaa..." oninput="chuja()"></div>
-
 <div class="makundi" id="makundi"></div>
 <div id="feed"><div class="post">Inapakia matangazo...</div></div>
-
 <div class="post fomu" id="sehemu-post">
 <h2>➕ Post Tangazo Lako</h2>
 <input id="f-jina" placeholder="Jina lako / biashara">
-<input id="f-simu" placeholder="WhatsApp mfano 255712345678">
+<input id="f-simu" value="255" inputmode="numeric" placeholder="255712345678">
 <select id="f-kundi"></select>
 <input id="f-kichwa" placeholder="Unauza nini? mfano TV inch 32">
 <input id="f-bei" type="number" placeholder="Bei TSh">
@@ -77,7 +72,6 @@ nav div{cursor:pointer;min-width:58px}nav .active{color:#0a7a42;font-weight:bold
 <input id="f-picha" type="file" accept="image/*">
 <button class="tuma" onclick="tumaPost()">Tuma Tangazo</button>
 </div>
-
 <nav>
   <div id="nav-nyumbani" class="active" onclick="onyeshaNyumbani()">🏠<br>Nyumbani</div>
   <div id="nav-soko" onclick="onyeshaSoko()">🛍️<br>Soko</div>
@@ -86,23 +80,20 @@ nav div{cursor:pointer;min-width:58px}nav .active{color:#0a7a42;font-weight:bold
   <div onclick="wasifu()">👤<br>Wasifu</div>
 </nav>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db=window.supabase.createClient("https://uynfmgvecchvpuvropoa.supabase.co","sb_publishable_HN3pdXxKw8j2Mg_hKT_ibw_RVuRwlT_");
 const makundiList=["Yote","Kuuza Vitu","Chakula","Ajira","Kodi Nyumba","Usafiri","Huduma"];
 const icon={"Yote":"✨","Kuuza Vitu":"🛍️","Chakula":"🍲","Ajira":"💼","Kodi Nyumba":"🏠","Usafiri":"🚗","Huduma":"🔧"};
 let postZote=[],kundiChaguliwa="Yote",sokoTu=false,installPrompt=null;
-
 document.getElementById("makundi").innerHTML=makundiList.map(k=>`<button class="kundi ${k==="Yote"?"active":""}" onclick="chaguaKundi('${k}',this)">${icon[k]} ${k}</button>`).join("");
 document.getElementById("f-kundi").innerHTML=makundiList.slice(1).map(k=>`<option>${k}</option>`).join("");
 document.getElementById("f-jina").value=localStorage.getItem("jina")||"";
-document.getElementById("f-simu").value=localStorage.getItem("simu")||"";
-
+document.getElementById("f-simu").value=localStorage.getItem("simu")||"255";
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const imeBoost=p=>p.boost_mpaka&&new Date(p.boost_mpaka)>new Date();
+function safishaSimu(s){s=String(s||"").replace(/\D/g,"");if(s.startsWith("0"))s="255"+s.slice(1);if(!s.startsWith("255"))s="255"+s;return s}
 function muda(t){if(!t)return"";const d=(Date.now()-new Date(t))/60000;if(d<60)return Math.max(1,Math.floor(d))+" min zilizopita";if(d<1440)return Math.floor(d/60)+" saa zilizopita";return Math.floor(d/1440)+" siku zilizopita"}
-
 function onyesha(list){
  document.getElementById("feed").innerHTML=list.length?list.map(p=>`
  <div class="post">
@@ -116,20 +107,16 @@ function onyesha(list){
   <div class="btns">
    <button class="like" onclick="likePost(${p.id},${p.likes||0})">👍 ${p.likes||0}</button>
    <button class="maoni-btn" onclick="funguaMaoni(${p.id})">💬 Maoni</button>
-   <button class="wa" onclick="location.href='https://wa.me/${esc(p.simu)}'">WhatsApp</button>
-   <button class="piga" onclick="location.href='tel:${esc(p.simu)}'">Piga</button>
+   <button class="wa" onclick="location.href='https://wa.me/${safishaSimu(p.simu)}'">WhatsApp</button>
+   <button class="piga" onclick="location.href='tel:+${safishaSimu(p.simu)}'">Piga</button>
   </div>
   <button class="boost-btn" onclick="boostPost(${p.id})">🚀 Boost Tangazo - TSh 1,000/siku</button>
   <div class="comments" id="comments-${p.id}">
     <div id="list-${p.id}">Inapakia maoni...</div>
-    <div class="comment-form">
-      <input id="comment-${p.id}" placeholder="Andika maoni...">
-      <button onclick="tumaMaoni(${p.id})">Tuma</button>
-    </div>
+    <div class="comment-form"><input id="comment-${p.id}" placeholder="Andika maoni..."><button onclick="tumaMaoni(${p.id})">Tuma</button></div>
   </div>
  </div>`).join(""):`<div class="post">Hakuna tangazo lililopatikana.</div>`;
 }
-
 async function pakiaPost(){
  const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false});
  if(error){document.getElementById("feed").innerHTML=`<div class="post">${esc(error.message)}</div>`;return}
@@ -137,11 +124,7 @@ async function pakiaPost(){
 }
 function chuja(){
  const neno=document.getElementById("tafuta").value.toLowerCase();
- onyesha(postZote.filter(p=>
-  (!sokoTu||Number(p.bei)>0)&&
-  (kundiChaguliwa==="Yote"||p.kundi===kundiChaguliwa)&&
-  ((p.kichwa||"")+" "+(p.jina||"")+" "+(p.eneo||"")+" "+(p.kundi||"")).toLowerCase().includes(neno)
- ));
+ onyesha(postZote.filter(p=>(!sokoTu||Number(p.bei)>0)&&(kundiChaguliwa==="Yote"||p.kundi===kundiChaguliwa)&&((p.kichwa||"")+" "+(p.jina||"")+" "+(p.eneo||"")+" "+(p.kundi||"")).toLowerCase().includes(neno)));
 }
 function chaguaKundi(k,btn){kundiChaguliwa=k;document.querySelectorAll(".kundi").forEach(x=>x.classList.remove("active"));btn.classList.add("active");chuja()}
 function onyeshaNyumbani(){sokoTu=false;navActive("nav-nyumbani");chuja();window.scrollTo({top:0,behavior:"smooth"})}
@@ -151,24 +134,22 @@ function nendaPost(){document.getElementById("sehemu-post").scrollIntoView({beha
 function arifa(){alert("Hakuna arifa mpya kwa sasa.")}
 function wasifu(){
  const jina=prompt("Jina lako:",localStorage.getItem("jina")||"");if(jina===null)return;
- const simu=prompt("Namba yako ya WhatsApp:",localStorage.getItem("simu")||"");if(simu===null)return;
+ let simu=prompt("Namba yako ya WhatsApp:",localStorage.getItem("simu")||"255");if(simu===null)return;
+ simu=safishaSimu(simu);
  localStorage.setItem("jina",jina);localStorage.setItem("simu",simu);
  document.getElementById("f-jina").value=jina;document.getElementById("f-simu").value=simu;
  alert("Wasifu umehifadhiwa.");
 }
 async function likePost(id,likes){await db.from("posts").update({likes:likes+1}).eq("id",id);pakiaPost()}
-
 async function funguaMaoni(id){
  const box=document.getElementById("comments-"+id);
  box.style.display=box.style.display==="block"?"none":"block";
  if(box.style.display!=="block")return;
  const {data,error}=await db.from("comments").select("*").eq("post_id",id).order("created_at",{ascending:true});
- document.getElementById("list-"+id).innerHTML=error?esc(error.message):
-  (data.length?data.map(c=>`<div class="comment"><b>${esc(c.jina||"Mgeni")}</b><br>${esc(c.maoni)}<br><small>${muda(c.created_at)}</small></div>`).join(""):"Hakuna maoni bado. Kuwa wa kwanza!");
+ document.getElementById("list-"+id).innerHTML=error?esc(error.message):(data.length?data.map(c=>`<div class="comment"><b>${esc(c.jina||"Mgeni")}</b><br>${esc(c.maoni)}<br><small>${muda(c.created_at)}</small></div>`).join(""):"Hakuna maoni bado. Kuwa wa kwanza!");
 }
 async function tumaMaoni(id){
- const input=document.getElementById("comment-"+id),maoni=input.value.trim();
- if(!maoni)return;
+ const input=document.getElementById("comment-"+id),maoni=input.value.trim();if(!maoni)return;
  let jina=localStorage.getItem("jina");
  if(!jina){jina=prompt("Jina lako:");if(!jina)return;localStorage.setItem("jina",jina)}
  const {error}=await db.from("comments").insert({post_id:id,jina:jina,maoni:maoni});
@@ -178,7 +159,7 @@ async function tumaMaoni(id){
 async function boostPost(id){
  alert("Lipa TSh 1,000 kwa siku moja:\n\nTigo Pesa Lipa Namba: 158785460\nM-Pesa Lipa Namba: 357000012\nJina: JAFFAR AHMADI BASHIGE\n\nBaada ya kulipa, ingiza namba ya muamala.");
  const namba=prompt("Ingiza namba ya muamala:");if(!namba)return;
- const simu=prompt("Ingiza namba yako ya simu:");
+ const simu=safishaSimu(prompt("Ingiza namba yako ya simu:","255"));
  const {error}=await db.from("payments").insert({post_id:id,simu:simu,kiasi:1000,namba_muamala:namba});
  if(error){alert("Imeshindikana: "+error.message);return}
  alert("Asante! Malipo yanahakikiwa, tangazo lako litapanda juu hivi karibuni.");
@@ -191,21 +172,14 @@ async function tumaPost(){
   if(e1){alert("Picha imeshindikana: "+e1.message);return}
   pichaUrl=db.storage.from("picha").getPublicUrl(jinaFile).data.publicUrl;
  }
- const jina=document.getElementById("f-jina").value,simu=document.getElementById("f-simu").value;
+ const jina=document.getElementById("f-jina").value;
+ const simu=safishaSimu(document.getElementById("f-simu").value);
  localStorage.setItem("jina",jina);localStorage.setItem("simu",simu);
- const {error}=await db.from("posts").insert({
-  jina:jina,simu:simu,kundi:document.getElementById("f-kundi").value,
-  kichwa:document.getElementById("f-kichwa").value,
-  bei:Number(document.getElementById("f-bei").value)||0,
-  eneo:document.getElementById("f-eneo").value,picha:pichaUrl
- });
+ const {error}=await db.from("posts").insert({jina:jina,simu:simu,kundi:document.getElementById("f-kundi").value,kichwa:document.getElementById("f-kichwa").value,bei:Number(document.getElementById("f-bei").value)||0,eneo:document.getElementById("f-eneo").value,picha:pichaUrl});
  if(error){alert("Imeshindikana: "+error.message);return}
  alert("Tangazo limeingia!");location.reload();
 }
-window.addEventListener("beforeinstallprompt",e=>{
- e.preventDefault();installPrompt=e;
- document.getElementById("install").style.display="block";
-});
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;document.getElementById("install").style.display="block"});
 async function installApp(){
  if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}
  else alert("Gusa nukta tatu za Chrome juu kulia, chagua Install app au Add to Home screen.");
