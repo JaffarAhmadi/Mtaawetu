@@ -19,7 +19,7 @@ header b{font-size:24px}header span{font-size:20px}
 .btns button{flex:1;padding:11px;border:0;border-radius:8px;font-weight:bold}
 .wa{background:#25d366;color:#fff}.piga{background:#e7f3ff;color:#0a7a42}
 .like{background:#fff;border:1px solid #ddd !important}
-.boost-btn{width:100%;margin-top:8px;padding:11px;border:0;border-radius:8px;font-weight:bold;background:#f97316;color:#fff}
+.boost-btn{background:#fff3e0;color:#e65100;width:100%;padding:11px;border:0;border-radius:8px;font-weight:bold;margin-top:8px}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:500px;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #ddd;font-size:12px;text-align:center}
 nav b{color:#0a7a42}
 input,select{width:100%;padding:10px;margin:5px 0}
@@ -76,15 +76,14 @@ const db = window.supabase.createClient(
 );
 let postZote = [];
 
-function niBoost(p) {
+function imeBoost(p) {
   return p.boost_mpaka && new Date(p.boost_mpaka) > new Date();
 }
 
 function onyesha(list) {
-  const sorted = [...list].sort((a,b) => niBoost(b) - niBoost(a));
-  document.getElementById("feed").innerHTML = sorted.length ? sorted.map(p => `
+  document.getElementById("feed").innerHTML = list.length ? list.map(p => `
     <div class="post">
-      <b>${p.jina || ""}</b> ${niBoost(p) ? '<span class="boost-badge">🚀 Boost</span>' : ""}<br>
+      <b>${p.jina || ""}</b> ${imeBoost(p) ? '<span class="boost-badge">🚀 Boost</span>' : ""}<br>
       <small>${p.eneo || ""}</small>
       ${p.picha ? `<img class="picha" src="${p.picha}">` : ""}
       <p>${p.kichwa || ""}</p>
@@ -94,7 +93,7 @@ function onyesha(list) {
         <button class="wa" onclick="location.href='https://wa.me/${p.simu}'">WhatsApp</button>
         <button class="piga" onclick="location.href='tel:${p.simu}'">Piga Simu</button>
       </div>
-      <button class="boost-btn" onclick="boostPost(${p.id})">🚀 Boost Tangazo, TSh 1,000/siku</button>
+      <button class="boost-btn" onclick="boostPost(${p.id})">🚀 Boost Tangazo Hili - TSh 1,000/siku</button>
     </div>`).join("")
   : `<div class="post">Hakuna tangazo lililopatikana.</div>`;
 }
@@ -102,7 +101,7 @@ function onyesha(list) {
 async function pakiaPost() {
   const { data } = await db.from("posts").select("*")
     .order("created_at", { ascending: false });
-  postZote = data || [];
+  postZote = (data || []).sort((a, b) => imeBoost(b) - imeBoost(a));
   onyesha(postZote);
 }
 pakiaPost();
@@ -121,17 +120,16 @@ async function likePost(id, likes) {
   pakiaPost();
 }
 
-async function boostPost(postId) {
-  alert("Lipa TSh 1,000 kwa siku:\n\nTigo Pesa Lipa Namba: 158785460\nM-Pesa Lipa Namba: 357000012\nJina: JAFFAR AHMADI BASHIGE\n\nUkishalipa, ingiza namba ya muamala.");
+async function boostPost(id) {
+  alert("Lipa TSh 1,000 kwa siku moja:\n\nTigo Pesa Lipa Namba: 158785460\nM-Pesa Lipa Namba: 357000012\nJina: JAFFAR AHMADI BASHIGE\n\nBaada ya kulipa, ingiza namba ya muamala.");
   const namba = prompt("Ingiza namba ya muamala:");
   if (!namba) return;
   const simu = prompt("Ingiza namba yako ya simu:");
   const { error } = await db.from("payments").insert({
-    post_id: postId, simu: simu, kiasi: 1000,
-    namba_muamala: namba, hali: "inasubiri"
+    post_id: id, simu: simu, kiasi: 1000, namba_muamala: namba
   });
   if (error) { alert("Imeshindikana: " + error.message); return; }
-  alert("Asante! Malipo yako yanakaguliwa, tangazo lako litapanda juu hivi karibuni.");
+  alert("Asante! Malipo yanahakikiwa, tangazo lako litapanda juu hivi karibuni.");
 }
 
 async function tumaPost() {
