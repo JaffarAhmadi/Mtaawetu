@@ -69,6 +69,28 @@ async function pakiaPost() {
   console.log(data, error);
 }
 pakiaPost();
+<script>
+async function onyeshaPost() {
+  const { data } = await supabase
+    .from("posts")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  const feed = document.createElement("div");
+  feed.innerHTML = (data || []).map(p => `
+    <div class="post">
+      <b>${p.jina || ""}</b><br>
+      <small>${p.eneo || ""}</small>
+      <p>${p.kichwa || ""}</p>
+      <p class="bei">TSh ${Number(p.bei || 0).toLocaleString()}</p>
+      <div class="btns">
+        <button class="wa" onclick="location.href='https://wa.me/${p.simu}'">WhatsApp</button>
+        <button class="piga" onclick="location.href='tel:${p.simu}'">Piga Simu</button>
+      </div>
+    </div>`).join("");
+  document.querySelector(".stories").after(feed);
+}
+onyeshaPost();
 </script>
 </body>
 </html>
