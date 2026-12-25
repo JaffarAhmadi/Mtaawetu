@@ -12,12 +12,14 @@ header b{font-size:24px}header span{font-size:20px}
 .stories{display:flex;gap:12px;overflow-x:auto;background:#fff;padding:12px}
 .story{text-align:center;font-size:12px}.story img{width:62px;height:62px;border-radius:50%;border:3px solid #f97316;object-fit:cover}
 .post{background:#fff;margin-top:10px;padding:12px}
-.head small{color:#777}.bei{color:#0a7a42;font-weight:bold;font-size:18px}
+.bei{color:#0a7a42;font-weight:bold;font-size:18px}
 .post .picha{width:100%;border-radius:10px;margin-top:10px}
+.boost-badge{background:#f97316;color:#fff;padding:3px 8px;border-radius:12px;font-size:12px}
 .btns{display:flex;gap:8px;margin-top:10px}
 .btns button{flex:1;padding:11px;border:0;border-radius:8px;font-weight:bold}
 .wa{background:#25d366;color:#fff}.piga{background:#e7f3ff;color:#0a7a42}
 .like{background:#fff;border:1px solid #ddd !important}
+.boost-btn{width:100%;margin-top:8px;padding:11px;border:0;border-radius:8px;font-weight:bold;background:#f97316;color:#fff}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:500px;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #ddd;font-size:12px;text-align:center}
 nav b{color:#0a7a42}
 input,select{width:100%;padding:10px;margin:5px 0}
@@ -74,10 +76,16 @@ const db = window.supabase.createClient(
 );
 let postZote = [];
 
+function niBoost(p) {
+  return p.boost_mpaka && new Date(p.boost_mpaka) > new Date();
+}
+
 function onyesha(list) {
-  document.getElementById("feed").innerHTML = list.length ? list.map(p => `
+  const sorted = [...list].sort((a,b) => niBoost(b) - niBoost(a));
+  document.getElementById("feed").innerHTML = sorted.length ? sorted.map(p => `
     <div class="post">
-      <b>${p.jina || ""}</b><br><small>${p.eneo || ""}</small>
+      <b>${p.jina || ""}</b> ${niBoost(p) ? '<span class="boost-badge">🚀 Boost</span>' : ""}<br>
+      <small>${p.eneo || ""}</small>
       ${p.picha ? `<img class="picha" src="${p.picha}">` : ""}
       <p>${p.kichwa || ""}</p>
       <p class="bei">TSh ${Number(p.bei || 0).toLocaleString()}</p>
@@ -86,6 +94,7 @@ function onyesha(list) {
         <button class="wa" onclick="location.href='https://wa.me/${p.simu}'">WhatsApp</button>
         <button class="piga" onclick="location.href='tel:${p.simu}'">Piga Simu</button>
       </div>
+      <button class="boost-btn" onclick="boostPost(${p.id})">🚀 Boost Tangazo, TSh 1,000/siku</button>
     </div>`).join("")
   : `<div class="post">Hakuna tangazo lililopatikana.</div>`;
 }
@@ -110,6 +119,19 @@ function chuja() {
 async function likePost(id, likes) {
   await db.from("posts").update({ likes: likes + 1 }).eq("id", id);
   pakiaPost();
+}
+
+async function boostPost(postId) {
+  alert("Lipa TSh 1,000 kwa siku:\n\nTigo Pesa Lipa Namba: 158785460\nM-Pesa Lipa Namba: 357000012\nJina: JAFFAR AHMADI BASHIGE\n\nUkishalipa, ingiza namba ya muamala.");
+  const namba = prompt("Ingiza namba ya muamala:");
+  if (!namba) return;
+  const simu = prompt("Ingiza namba yako ya simu:");
+  const { error } = await db.from("payments").insert({
+    post_id: postId, simu: simu, kiasi: 1000,
+    namba_muamala: namba, hali: "inasubiri"
+  });
+  if (error) { alert("Imeshindikana: " + error.message); return; }
+  alert("Asante! Malipo yako yanakaguliwa, tangazo lako litapanda juu hivi karibuni.");
 }
 
 async function tumaPost() {
