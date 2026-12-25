@@ -12,13 +12,12 @@ header b{font-size:24px}header span{font-size:20px}
 .stories{display:flex;gap:12px;overflow-x:auto;background:#fff;padding:12px}
 .story{text-align:center;font-size:12px}.story img{width:62px;height:62px;border-radius:50%;border:3px solid #f97316;object-fit:cover}
 .post{background:#fff;margin-top:10px;padding:12px}
-.head{display:flex;gap:10px;align-items:center}.head img{width:44px;height:44px;border-radius:50%;object-fit:cover}
 .head small{color:#777}.bei{color:#0a7a42;font-weight:bold;font-size:18px}
 .post .picha{width:100%;border-radius:10px;margin-top:10px}
-.boost{background:#f97316;color:#fff;padding:3px 8px;border-radius:12px;font-size:12px}
 .btns{display:flex;gap:8px;margin-top:10px}
 .btns button{flex:1;padding:11px;border:0;border-radius:8px;font-weight:bold}
 .wa{background:#25d366;color:#fff}.piga{background:#e7f3ff;color:#0a7a42}
+.like{background:#fff;border:1px solid #ddd !important}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:500px;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #ddd;font-size:12px;text-align:center}
 nav b{color:#0a7a42}
 input,select{width:100%;padding:10px;margin:5px 0}
@@ -34,6 +33,16 @@ input,select{width:100%;padding:10px;margin:5px 0}
 <div class="story"><img src="https://picsum.photos/seed/a3/200"><br>Amina</div>
 <div class="story"><img src="https://picsum.photos/seed/a4/200"><br>Baraka</div>
 <div class="story"><img src="https://picsum.photos/seed/a5/200"><br>Zawadi</div>
+</div>
+
+<div class="post">
+<input id="tafuta" placeholder="🔍 Tafuta mfano iPhone, viatu, nyumba..." oninput="chuja()">
+<select id="kundi-filter" onchange="chuja()">
+<option value="">Makundi Yote</option>
+<option>Kuuza Vitu</option><option>Chakula</option>
+<option>Ajira</option><option>Kodi Nyumba</option>
+<option>Usafiri</option><option>Huduma</option>
+</select>
 </div>
 
 <div id="feed"></div>
@@ -63,24 +72,45 @@ const db = window.supabase.createClient(
   "https://uynfmgvecchvpuvropoa.supabase.co",
   "sb_publishable_HN3pdXxKw8j2Mg_hKT_ibw_RVuRwlT_"
 );
+let postZote = [];
 
-async function onyeshaPost() {
-  const { data } = await db.from("posts").select("*")
-    .order("created_at", { ascending: false });
-  document.getElementById("feed").innerHTML = (data || []).map(p => `
+function onyesha(list) {
+  document.getElementById("feed").innerHTML = list.length ? list.map(p => `
     <div class="post">
-      <b>${p.jina || ""}</b><br>
-      <small>${p.eneo || ""}</small>
+      <b>${p.jina || ""}</b><br><small>${p.eneo || ""}</small>
       ${p.picha ? `<img class="picha" src="${p.picha}">` : ""}
       <p>${p.kichwa || ""}</p>
       <p class="bei">TSh ${Number(p.bei || 0).toLocaleString()}</p>
       <div class="btns">
+        <button class="like" onclick="likePost(${p.id}, ${p.likes || 0})">👍 ${p.likes || 0}</button>
         <button class="wa" onclick="location.href='https://wa.me/${p.simu}'">WhatsApp</button>
         <button class="piga" onclick="location.href='tel:${p.simu}'">Piga Simu</button>
       </div>
-    </div>`).join("");
+    </div>`).join("")
+  : `<div class="post">Hakuna tangazo lililopatikana.</div>`;
 }
-onyeshaPost();
+
+async function pakiaPost() {
+  const { data } = await db.from("posts").select("*")
+    .order("created_at", { ascending: false });
+  postZote = data || [];
+  onyesha(postZote);
+}
+pakiaPost();
+
+function chuja() {
+  const neno = document.getElementById("tafuta").value.toLowerCase();
+  const kundi = document.getElementById("kundi-filter").value;
+  onyesha(postZote.filter(p =>
+    (!kundi || p.kundi === kundi) &&
+    ((p.kichwa||"") + (p.jina||"") + (p.eneo||"")).toLowerCase().includes(neno)
+  ));
+}
+
+async function likePost(id, likes) {
+  await db.from("posts").update({ likes: likes + 1 }).eq("id", id);
+  pakiaPost();
+}
 
 async function tumaPost() {
   let pichaUrl = "";
@@ -105,48 +135,5 @@ async function tumaPost() {
   location.reload();
 }
 </script>
-  <script>
-let postZote = [];
-async function pakiaZote() {
-  const { data } = await db.from("posts").select("*")
-    .order("created_at", { ascending: false });
-  postZote = data || [];
-}
-pakiaZote();
-
-const sehemu = document.createElement("div");
-sehemu.className = "post";
-sehemu.innerHTML = `
-  <input id="tafuta" placeholder="🔍 Tafuta mfano iPhone, viatu, nyumba..." oninput="chuja()">
-  <select id="kundi-filter" onchange="chuja()">
-    <option value="">Makundi Yote</option>
-    <option>Kuuza Vitu</option><option>Chakula</option>
-    <option>Ajira</option><option>Kodi Nyumba</option>
-    <option>Usafiri</option><option>Huduma</option>
-  </select>`;
-document.querySelector(".stories").after(sehemu);
-
-function chuja() {
-  const neno = document.getElementById("tafuta").value.toLowerCase();
-  const kundi = document.getElementById("kundi-filter").value;
-  const zilizochujwa = postZote.filter(p =>
-    (!kundi || p.kundi === kundi) &&
-    ((p.kichwa||"") + (p.jina||"") + (p.eneo||"")).toLowerCase().includes(neno)
-  );
-  document.getElementById("feed").innerHTML = zilizochujwa.length
-    ? zilizochujwa.map(p => `
-      <div class="post">
-        <b>${p.jina || ""}</b><br><small>${p.eneo || ""}</small>
-        ${p.picha ? `<img class="picha" src="${p.picha}">` : ""}
-        <p>${p.kichwa || ""}</p>
-        <p class="bei">TSh ${Number(p.bei || 0).toLocaleString()}</p>
-        <div class="btns">
-          <button class="wa" onclick="location.href='https://wa.me/${p.simu}'">WhatsApp</button>
-          <button class="piga" onclick="location.href='tel:${p.simu}'">Piga Simu</button>
-        </div>
-      </div>`).join("")
-    : `<div class="post">Hakuna tangazo lililopatikana.</div>`;
-}
-  </script>
 </body>
 </html>
