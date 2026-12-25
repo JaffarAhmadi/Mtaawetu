@@ -92,5 +92,34 @@ async function onyeshaPost() {
 }
 onyeshaPost();
 </script>
+  <div class="post">
+  <h3>➕ Post Tangazo Lako</h3>
+  <input id="f-jina" placeholder="Jina lako / biashara" style="width:100%;padding:10px;margin:5px 0">
+  <input id="f-simu" placeholder="WhatsApp mfano 255712345678" style="width:100%;padding:10px;margin:5px 0">
+  <select id="f-kundi" style="width:100%;padding:10px;margin:5px 0">
+    <option>Kuuza Vitu</option><option>Chakula</option>
+    <option>Ajira</option><option>Kodi Nyumba</option>
+    <option>Usafiri</option><option>Huduma</option>
+  </select>
+  <input id="f-kichwa" placeholder="Unauza nini? mfano TV inch 32" style="width:100%;padding:10px;margin:5px 0">
+  <input id="f-bei" type="number" placeholder="Bei TSh" style="width:100%;padding:10px;margin:5px 0">
+  <input id="f-eneo" placeholder="Eneo mfano Soko Kuu, Arusha" style="width:100%;padding:10px;margin:5px 0">
+  <button class="wa" style="width:100%" onclick="tumaPost()">Tuma Tangazo</button>
+</div>
+<script>
+async function tumaPost() {
+  const { error } = await supabase.from("posts").insert({
+    jina: document.getElementById("f-jina").value,
+    simu: document.getElementById("f-simu").value,
+    kundi: document.getElementById("f-kundi").value,
+    kichwa: document.getElementById("f-kichwa").value,
+    bei: Number(document.getElementById("f-bei").value) || 0,
+    eneo: document.getElementById("f-eneo").value
+  });
+  if (error) { alert("Imeshindikana: " + error.message); return; }
+  alert("Tangazo limeingia!");
+  location.reload();
+}
+</script>
 </body>
 </html>
