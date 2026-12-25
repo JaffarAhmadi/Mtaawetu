@@ -55,5 +55,20 @@ nav b{color:#0a7a42}
 
 <nav><div><b>🏠<br>Nyumbani</b></div><div>🛍️<br>Soko</div><div>➕<br>Post</div><div>🔔<br>Arifa</div><div>👤<br>Wasifu</div></nav>
 </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabase = window.supabase.createClient(
+  "https://uynfmgvecchvpuvropoa.supabase.co",
+  "sb_publishable_HN3pdXxKw8j2Mg_hKT_ibw_RVuRwlT_"
+);
+async function pakiaPost() {
+  const { data, error } = await supabase
+    .from("posts")
+    .select("*")
+    .order("created_at", { ascending: false });
+  console.log(data, error);
+}
+pakiaPost();
+</script>
 </body>
 </html>
