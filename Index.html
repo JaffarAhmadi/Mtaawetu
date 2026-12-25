@@ -105,5 +105,48 @@ async function tumaPost() {
   location.reload();
 }
 </script>
+  <script>
+let postZote = [];
+async function pakiaZote() {
+  const { data } = await db.from("posts").select("*")
+    .order("created_at", { ascending: false });
+  postZote = data || [];
+}
+pakiaZote();
+
+const sehemu = document.createElement("div");
+sehemu.className = "post";
+sehemu.innerHTML = `
+  <input id="tafuta" placeholder="🔍 Tafuta mfano iPhone, viatu, nyumba..." oninput="chuja()">
+  <select id="kundi-filter" onchange="chuja()">
+    <option value="">Makundi Yote</option>
+    <option>Kuuza Vitu</option><option>Chakula</option>
+    <option>Ajira</option><option>Kodi Nyumba</option>
+    <option>Usafiri</option><option>Huduma</option>
+  </select>`;
+document.querySelector(".stories").after(sehemu);
+
+function chuja() {
+  const neno = document.getElementById("tafuta").value.toLowerCase();
+  const kundi = document.getElementById("kundi-filter").value;
+  const zilizochujwa = postZote.filter(p =>
+    (!kundi || p.kundi === kundi) &&
+    ((p.kichwa||"") + (p.jina||"") + (p.eneo||"")).toLowerCase().includes(neno)
+  );
+  document.getElementById("feed").innerHTML = zilizochujwa.length
+    ? zilizochujwa.map(p => `
+      <div class="post">
+        <b>${p.jina || ""}</b><br><small>${p.eneo || ""}</small>
+        ${p.picha ? `<img class="picha" src="${p.picha}">` : ""}
+        <p>${p.kichwa || ""}</p>
+        <p class="bei">TSh ${Number(p.bei || 0).toLocaleString()}</p>
+        <div class="btns">
+          <button class="wa" onclick="location.href='https://wa.me/${p.simu}'">WhatsApp</button>
+          <button class="piga" onclick="location.href='tel:${p.simu}'">Piga Simu</button>
+        </div>
+      </div>`).join("")
+    : `<div class="post">Hakuna tangazo lililopatikana.</div>`;
+}
+  </script>
 </body>
 </html>
