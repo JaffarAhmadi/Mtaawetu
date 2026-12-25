@@ -21,6 +21,7 @@ header b{font-size:24px}header span{font-size:20px}
 .wa{background:#25d366;color:#fff}.piga{background:#e7f3ff;color:#0a7a42}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:500px;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #ddd;font-size:12px;text-align:center}
 nav b{color:#0a7a42}
+input,select{width:100%;padding:10px;margin:5px 0}
 </style>
 </head>
 <body>
@@ -35,52 +36,42 @@ nav b{color:#0a7a42}
 <div class="story"><img src="https://picsum.photos/seed/a5/200"><br>Zawadi</div>
 </div>
 
-<div class="post">
-<div class="head"><img src="https://picsum.photos/seed/juma/200"><div><b>Juma Electronics</b> <span class="boost">Boost</span><br><small>Soko Kuu, Arusha • saa 1</small></div></div>
-<p>iPhone 12, GB 128, betri 89%. Karibu dukani.</p>
-<p class="bei">TSh 850,000</p>
-<img class="picha" src="https://picsum.photos/seed/phone/800/500">
-<div class="btns"><button class="wa">WhatsApp</button><button class="piga">Piga Simu</button></div>
-<p>👍 128 &nbsp; 💬 24 &nbsp; ↗ Shiriki</p>
-</div>
+<div id="feed"></div>
 
 <div class="post">
-<div class="head"><img src="https://picsum.photos/seed/neema/200"><div><b>Neema Fashion</b><br><small>Kaloleni, Arusha • saa 3</small></div></div>
-<p>Viatu vipya vimefika, size 39 hadi 45.</p>
-<p class="bei">TSh 45,000</p>
-<img class="picha" src="https://picsum.photos/seed/shoes/800/500">
-<div class="btns"><button class="wa">WhatsApp</button><button class="piga">Piga Simu</button></div>
-<p>👍 86 &nbsp; 💬 12 &nbsp; ↗ Shiriki</p>
+<h3>➕ Post Tangazo Lako</h3>
+<input id="f-jina" placeholder="Jina lako / biashara">
+<input id="f-simu" placeholder="WhatsApp mfano 255712345678">
+<select id="f-kundi">
+<option>Kuuza Vitu</option><option>Chakula</option>
+<option>Ajira</option><option>Kodi Nyumba</option>
+<option>Usafiri</option><option>Huduma</option>
+</select>
+<input id="f-kichwa" placeholder="Unauza nini? mfano TV inch 32">
+<input id="f-bei" type="number" placeholder="Bei TSh">
+<input id="f-eneo" placeholder="Eneo mfano Soko Kuu, Arusha">
+<input id="f-picha" type="file" accept="image/*">
+<button class="wa" style="width:100%;padding:11px;border:0;border-radius:8px;font-weight:bold" onclick="tumaPost()">Tuma Tangazo</button>
 </div>
 
 <nav><div><b>🏠<br>Nyumbani</b></div><div>🛍️<br>Soko</div><div>➕<br>Post</div><div>🔔<br>Arifa</div><div>👤<br>Wasifu</div></nav>
 </div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const supabase = window.supabase.createClient(
+const db = window.supabase.createClient(
   "https://uynfmgvecchvpuvropoa.supabase.co",
   "sb_publishable_HN3pdXxKw8j2Mg_hKT_ibw_RVuRwlT_"
 );
-async function pakiaPost() {
-  const { data, error } = await supabase
-    .from("posts")
-    .select("*")
-    .order("created_at", { ascending: false });
-  console.log(data, error);
-}
-pakiaPost();
-<script>
-async function onyeshaPost() {
-  const { data } = await supabase
-    .from("posts")
-    .select("*")
-    .order("created_at", { ascending: false });
 
-  const feed = document.createElement("div");
-  feed.innerHTML = (data || []).map(p => `
+async function onyeshaPost() {
+  const { data } = await db.from("posts").select("*")
+    .order("created_at", { ascending: false });
+  document.getElementById("feed").innerHTML = (data || []).map(p => `
     <div class="post">
       <b>${p.jina || ""}</b><br>
       <small>${p.eneo || ""}</small>
+      ${p.picha ? `<img class="picha" src="${p.picha}">` : ""}
       <p>${p.kichwa || ""}</p>
       <p class="bei">TSh ${Number(p.bei || 0).toLocaleString()}</p>
       <div class="btns">
@@ -88,33 +79,26 @@ async function onyeshaPost() {
         <button class="piga" onclick="location.href='tel:${p.simu}'">Piga Simu</button>
       </div>
     </div>`).join("");
-  document.querySelector(".stories").after(feed);
 }
 onyeshaPost();
-</script>
-  <div class="post">
-  <h3>➕ Post Tangazo Lako</h3>
-  <input id="f-jina" placeholder="Jina lako / biashara" style="width:100%;padding:10px;margin:5px 0">
-  <input id="f-simu" placeholder="WhatsApp mfano 255712345678" style="width:100%;padding:10px;margin:5px 0">
-  <select id="f-kundi" style="width:100%;padding:10px;margin:5px 0">
-    <option>Kuuza Vitu</option><option>Chakula</option>
-    <option>Ajira</option><option>Kodi Nyumba</option>
-    <option>Usafiri</option><option>Huduma</option>
-  </select>
-  <input id="f-kichwa" placeholder="Unauza nini? mfano TV inch 32" style="width:100%;padding:10px;margin:5px 0">
-  <input id="f-bei" type="number" placeholder="Bei TSh" style="width:100%;padding:10px;margin:5px 0">
-  <input id="f-eneo" placeholder="Eneo mfano Soko Kuu, Arusha" style="width:100%;padding:10px;margin:5px 0">
-  <button class="wa" style="width:100%" onclick="tumaPost()">Tuma Tangazo</button>
-</div>
-<script>
+
 async function tumaPost() {
-  const { error } = await supabase.from("posts").insert({
+  let pichaUrl = "";
+  const file = document.getElementById("f-picha").files[0];
+  if (file) {
+    const jinaFile = Date.now() + "-" + file.name;
+    const { error: e1 } = await db.storage.from("picha").upload(jinaFile, file);
+    if (e1) { alert("Picha imeshindikana: " + e1.message); return; }
+    pichaUrl = db.storage.from("picha").getPublicUrl(jinaFile).data.publicUrl;
+  }
+  const { error } = await db.from("posts").insert({
     jina: document.getElementById("f-jina").value,
     simu: document.getElementById("f-simu").value,
     kundi: document.getElementById("f-kundi").value,
     kichwa: document.getElementById("f-kichwa").value,
     bei: Number(document.getElementById("f-bei").value) || 0,
-    eneo: document.getElementById("f-eneo").value
+    eneo: document.getElementById("f-eneo").value,
+    picha: pichaUrl
   });
   if (error) { alert("Imeshindikana: " + error.message); return; }
   alert("Tangazo limeingia!");
