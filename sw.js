@@ -1,4 +1,3 @@
-w · JS
 const CACHE = "mtaawetu-v2";
 const ASSETS = [
   "./",
